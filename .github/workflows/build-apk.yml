@@ -10,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -22,13 +23,23 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extraer proyecto
+      - name: Extraer proyecto correcto
         run: |
-          ZIP=$(find . -maxdepth 2 -name '*.zip' | head -n 1)
-          test -n "$ZIP"
+          ZIP="AstroCieloVR_CORREGIDO_ddc54e.zip"
+
+          if [ ! -f "$ZIP" ]; then
+            echo "ERROR: No se encontró el ZIP: $ZIP"
+            ls -la *.zip
+            exit 1
+          fi
+
+          rm -rf build-src
           mkdir -p build-src
           unzip -q "$ZIP" -d build-src
+
           test -f build-src/AstroCieloVR/app/build.gradle
+
+          echo "Proyecto correcto extraído."
 
       - name: Compilar APK
         working-directory: build-src/AstroCieloVR
